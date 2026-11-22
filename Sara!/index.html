@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday, Sara!</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#d4a017; --gold-light:#ffd54a; --yellow:#fff3b0;
+    --pink:#ff5fa2; --pink-soft:#ffd1e3; --ink:#3a2a12; --cream:#fffaf0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Poppins',system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(135deg,var(--yellow),var(--gold-light) 55%,var(--pink-soft));
+    overflow:hidden;
+  }
+  /* chess-board texture */
+  body::before{
+    content:"";position:fixed;inset:0;opacity:.08;pointer-events:none;
+    background-image:conic-gradient(#000 25%,transparent 0 50%,#000 0 75%,transparent 0);
+    background-size:90px 90px;
+  }
+  .screen{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:24px 20px 70px;
+    opacity:0;visibility:hidden;transform:translateY(24px);
+    transition:opacity .6s ease,transform .6s ease,visibility .6s;overflow-y:auto;
+  }
+  .screen.active{opacity:1;visibility:visible;transform:none}
+  h1,h2{font-family:'Playfair Display',Georgia,serif}
+  h1{font-size:clamp(2.4rem,9vw,5rem);line-height:1.1}
+  h2{font-size:clamp(1.8rem,6vw,3rem);margin-bottom:18px}
+  h1 span,h2 span{color:var(--pink)}
+  p.lead{max-width:560px;font-size:1.1rem;line-height:1.7;margin:16px 0}
+  .crown{animation:float 3s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-12px) rotate(4deg)}}
+  .btn{
+    margin-top:26px;padding:14px 32px;border:none;border-radius:50px;cursor:pointer;
+    font:600 1rem 'Poppins',sans-serif;color:#fff;
+    background:linear-gradient(135deg,var(--pink),#ff8fc0);
+    box-shadow:0 6px 0 #c93d7c,0 10px 20px rgba(0,0,0,.15);transition:transform .15s,box-shadow .15s;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c93d7c}
+  .btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--ink);box-shadow:0 6px 0 #a67c00,0 10px 20px rgba(0,0,0,.15)}
+  .btn.gold:active{box-shadow:0 2px 0 #a67c00}
+  .btn.small{padding:8px 18px;margin:0 6px;font-size:.9rem}
+
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;max-width:900px;width:100%}
+  .card{
+    background:var(--cream);border:3px solid var(--gold);border-radius:20px;padding:22px 16px;
+    box-shadow:0 8px 20px rgba(0,0,0,.1);transition:transform .25s;
+  }
+  .card:hover{transform:rotate(-2deg) scale(1.04);border-color:var(--pink)}
+  .card .ico{font-size:2.2rem}
+  .card h3{margin:8px 0 6px;color:var(--pink)}
+  .card p{font-size:.92rem;line-height:1.5}
+
+  /* slideshow */
+  .show{width:min(92vw,560px)}
+  .frame{
+    position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;
+    border:6px solid var(--gold);box-shadow:0 12px 30px rgba(0,0,0,.25);background:var(--pink-soft);
+  }
+  .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
+  .frame img.on{opacity:1}
+  .ph{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:1.1rem;
+    background:repeating-conic-gradient(#fff3b0 0 25%,#ffd1e3 0 50%) 0 0/60px 60px;color:var(--ink);padding:20px}
+  .caption{margin-top:14px;font-family:'Playfair Display',serif;font-style:italic;font-size:1.25rem;min-height:1.8em}
+  .dots{margin-top:8px}
+  .dots i{display:inline-block;width:10px;height:10px;margin:0 4px;border-radius:50%;background:var(--gold);opacity:.4;transition:.3s}
+  .dots i.on{opacity:1;background:var(--pink);transform:scale(1.3)}
+
+  .frame.vid{background:#000}
+  .frame.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+  /* chess */
+  .board{display:grid;grid-template-columns:repeat(8,1fr);width:min(80vw,260px);aspect-ratio:1;border:4px solid var(--gold);border-radius:8px;overflow:hidden;margin:6px auto 14px}
+  .board div{display:flex;align-items:center;justify-content:center;font-size:clamp(.9rem,4vw,1.3rem)}
+  .board div:nth-child(odd){background:var(--gold-light)}
+  .board div:nth-child(even){background:var(--pink)}
+  .board div:nth-child(16n+1),.board div:nth-child(16n+3),.board div:nth-child(16n+5),.board div:nth-child(16n+7){background:var(--pink)}
+  .board div:nth-child(16n+2),.board div:nth-child(16n+4),.board div:nth-child(16n+6),.board div:nth-child(16n+8){background:var(--gold-light)}
+  .board div:nth-child(16n+9),.board div:nth-child(16n+11),.board div:nth-child(16n+13),.board div:nth-child(16n+15){background:var(--gold-light)}
+  .board div:nth-child(16n+10),.board div:nth-child(16n+12),.board div:nth-child(16n+14),.board div:nth-child(16n+16){background:var(--pink)}
+  .joke{min-height:3.5em;font-weight:600;margin:12px 0 4px;max-width:520px;width:100%;
+    background:var(--cream);border:3px solid var(--pink);border-radius:18px;padding:14px 18px;
+    display:flex;align-items:center;justify-content:center}
+
+  /* cake */
+  .cake{position:relative;width:240px;height:240px;margin:10px auto 0}
+  .plate{position:absolute;bottom:0;left:-24px;right:-24px;height:16px;background:var(--gold);border-radius:50%;box-shadow:0 6px 10px rgba(0,0,0,.2)}
+  .layer{position:absolute;border-radius:14px 14px 6px 6px;overflow:hidden}
+  .layer::before{content:"";position:absolute;top:0;left:0;right:0;height:16px;background:var(--cream);border-radius:0 0 18px 18px}
+  .layer.bottom{left:0;right:0;bottom:10px;height:84px;background:var(--pink);border:3px solid #c93d7c}
+  .layer.top{left:34px;right:34px;bottom:94px;height:60px;background:var(--gold-light);border:3px solid var(--gold)}
+  .candles{position:absolute;left:52px;right:52px;bottom:154px;display:flex;justify-content:space-between}
+  .candle{position:relative;width:10px;height:36px;border-radius:3px;background:repeating-linear-gradient(45deg,var(--pink) 0 6px,#fff 6px 12px)}
+  .flame{position:absolute;left:50%;top:-20px;width:12px;height:20px;margin-left:-6px;opacity:0;transform:scale(0);transform-origin:50% 100%;
+    background:radial-gradient(circle at 50% 70%,#fff6a0,#ffb400 60%,transparent 72%);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transition:opacity .3s,transform .3s}
+  .cake.lit .flame{opacity:1;transform:scale(1);animation:flick .3s infinite alternate}
+  @keyframes flick{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.12) rotate(4deg)}}
+
+  /* letter */
+  .letter{background:var(--cream);border:3px dashed var(--gold);border-radius:20px;padding:26px;max-width:560px;text-align:left;line-height:1.8;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+  .letter b{color:var(--pink)}
+
+  /* nav */
+  .progress{position:fixed;bottom:18px;left:0;right:0;text-align:center;z-index:5}
+  .progress i{display:inline-block;width:12px;height:12px;margin:0 5px;border-radius:50%;background:var(--gold);opacity:.35;transition:.3s}
+  .progress i.on{opacity:1;background:var(--pink);transform:scale(1.3)}
+  .back{position:fixed;top:14px;left:14px;z-index:5;background:var(--cream);border:2px solid var(--gold);border-radius:50px;padding:6px 14px;cursor:pointer;font:600 .85rem 'Poppins',sans-serif;display:none}
+  canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+
+<button class="back" id="back">Back</button>
+
+<!-- 1. WELCOME -->
+<section class="screen active">
+  <svg class="crown" width="84" height="64" viewBox="0 0 84 64" aria-hidden="true"><path d="M6 52 L2 14 L24 32 L42 4 L60 32 L82 14 L78 52 Z" fill="#d4a017" stroke="#a67c00" stroke-width="3" stroke-linejoin="round"/><circle cx="42" cy="4" r="4" fill="#ff5fa2"/><circle cx="2" cy="14" r="3" fill="#ff5fa2"/><circle cx="82" cy="14" r="3" fill="#ff5fa2"/></svg>
+  <p style="font-weight:600;letter-spacing:3px">IT'S A SPECIAL DAY</p>
+  <h1>Happy Birthday,<br><span>Sara!</span></h1>
+  <p class="lead">The queen<b> the mystery</b> the Icon. Are you ready?</p>
+  <button class="btn" data-next>Ayeee!</button>
+</section>
+
+<!-- 2. ABOUT HER -->
+<section class="screen">
+  <h2>Why you're <span>the best</span></h2>
+  <div class="cards">
+    <div class="card"><h3>Your laugh</h3><p>For the days your noise and laughter light up your room</p></div>
+    <div class="card"><h3>Your kindness</h3><p>For the way you show your care in the quiet yet loudest ways possible</p></div>
+    <div class="card"><h3>Your style</h3><p>For being a source of inspiration cause why not? I meannnn, look at you girll!!!!</p></div>
+    <div class="card"><h3>Your friendship</h3><p>For the way you make every moment better.....as long as it's not missing meetings._.</p></div>
+  </div>
+  <button class="btn gold" data-next>Check this Out</button>
+</section>
+
+<!-- 3. PHOTOS -->
+<section class="screen">
+  <h2>Memories with <span>you</span></h2>
+  <div class="show">
+    <div class="frame" id="frame"><div class="ph" id="ph">Add image here</div></div>
+    <div class="caption" id="caption"></div>
+    <div class="dots" id="dots"></div>
+    <div style="margin-top:10px">
+      <button class="btn small gold" id="prev">Prev</button>
+      <button class="btn small" id="pause">Pause</button>
+      <button class="btn small gold" id="nextPhoto">Next</button>
+    </div>
+  </div>
+  <button class="btn" data-next>Keep Going</button>
+</section>
+
+<!-- 3b. VIDEO -->
+<section class="screen">
+  <h2>A little <span>random video</span> for you</h2>
+  <div class="show">
+    <div class="frame vid">
+      <video id="vid" controls playsinline preload="metadata"></video>
+      <div class="ph" id="vph">Add your video here</div>
+    </div>
+  </div>
+  <button class="btn" data-next>Keep Going</button>
+</section>
+
+<!-- 4. CHESS + JOKES -->
+<section class="screen">
+  <h2>Your move, <span>Nyambuu</span></h2>
+  <div class="board" id="board"></div>
+  <p class="joke" id="joke">Press the button below and a new joke appears here</p>
+  <div>
+    <button class="btn small gold" id="jokeBtn">Tell me a joke</button>
+  </div>
+  <button class="btn" data-next>Next: Your Cake</button>
+</section>
+
+<!-- 5. CAKE -->
+<section class="screen">
+  <h2>Make a <span>wish</span></h2>
+  <div class="cake" id="cake">
+    <div class="candles">
+      <div class="candle"><span class="flame"></span></div>
+      <div class="candle"><span class="flame"></span></div>
+      <div class="candle"><span class="flame"></span></div>
+      <div class="candle"><span class="flame"></span></div>
+      <div class="candle"><span class="flame"></span></div>
+    </div>
+    <div class="layer top"></div>
+    <div class="layer bottom"></div>
+    <div class="plate"></div>
+  </div>
+  <p class="joke" id="cakeMsg">Light the candles to begin</p>
+  <button class="btn gold" id="cakeBtn">Light the candles</button>
+  <button class="btn" data-next id="cakeNext" style="display:none">One Last Thing</button>
+</section>
+
+<!-- 6. LETTER + FINALE -->
+<section class="screen">
+  <h2>A note <span>for you</span></h2>
+  <div class="letter" id="letter">
+    Dear <b>Sara</b>,<br><br>
+    Happy birthday! Ulikataa kupanda kitanda but it's okaaaaaaay.....nikuambie nn leo apart from Climbing bed? <br>To the funny, pretty fashion enthusiast mixed with a lot of brilliance....<br>I'm so glad you're in my life.
+    I hope this year brings you more laughter, more bold outfits, and plenty of checkmates...<br>and decisions you can now make while you wait for real real adulthood, is that even a word?? Nmeanza kukua shy uuuuwi<br>To more climbing bed complains...twaaas<br><br>
+    Love always,<br><b>Olando._.</b>
+  </div>
+  <button class="btn" id="celebrate">Heppi bethdeiii</button>
+</section>
+
+<div class="progress" id="progress"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ========= EDIT THESE ========= */
+// Put your photos in a folder called "photos" next to this file.
+const PHOTOS = [
+  { src: "/home/roseolando/Desktop/Sara!/DSC_3744.jpg", caption: "Just you being you" },
+  { src: "/home/roseolando/Desktop/Sara!/DSC_3745.jpg", caption: "Us, of course" },
+  { src: "/home/roseolando/Desktop/Sara!/DSC_3968.jpg", caption: "A great night out" },
+  { src: "/home/roseolando/Desktop/Sara!/WhatsApp Image 2026-11-22 at 8.59.32 PM (1).jpeg", caption: " 'Naskia smartaaaaaaa' " },
+  { src: "/home/roseolando/Desktop/Sara!/DSC_3880.jpg", caption: "That outfit though" },
+  { src: "/home/roseolando/Desktop/Sara!/WhatsApp Image 2026-10-11 at 8.14.18 PM (1).jpeg", caption: "Good times" },
+  { src: "/home/roseolando/Desktop/Sara!/WhatsApp Image 2026-11-22 at 8.59.33 PM.jpeg", caption: "Just you trying to be cool" },
+  { src: "/home/roseolando/Desktop/Sara!/WhatsApp Image 2026-11-22 at 8.53.03 PM.jpeg", caption: "Crock iiiiitttttt" },
+  { src: "/home/roseolando/Desktop/Sara!/WhatsApp Image 2026-10-11 at 8.14.18 PM.jpeg", caption: "Cutie patooties" },
+  { src: "/home/roseolando/Desktop/Sara!/WhatsApp Image 2026-11-22 at 8.53.04 PM.jpeg", caption: "Caught mid-laugh" },
+  { src: "/home/roseolando/Desktop/Sara!/DSC_3876.jpg", caption: "Ingine na sisi tena" },
+  { src: "/home/roseolando/Desktop/Sara!/WhatsApp Image 2026-10-11 at 8.13.54 PM.jpeg", caption: "Picha zimeisha ghaii" }
+];
+// Put your video in a folder called "video" next to this file.
+// Leave VIDEO_SRC as "" to skip showing a video.
+const VIDEO_SRC = "/home/roseolando/Desktop/Sara!/WhatsApp Video 2026-11-22 at 8.53.34 PM.mp4";
+const JOKES = [
+  "Why did the chess player bring a ladder? To get to the next level",
+  "Why don't chess players ever go outside? Too many rooks around",
+  "Sara's outfit has more style than the whole chessboard combined",
+  "Birthday plan: eat cake, win at chess, look amazing. Already doing all three",
+  "You're not getting older, you're just upgrading from pawn to queen"
+];
+/* ============================== */
+
+// ---- screens ----
+const screens = [...document.querySelectorAll('.screen')];
+const progress = document.getElementById('progress');
+const backBtn = document.getElementById('back');
+let cur = 0;
+screens.forEach(() => progress.appendChild(document.createElement('i')));
+function go(n){
+  cur = Math.max(0, Math.min(screens.length - 1, n));
+  screens.forEach((s,i) => s.classList.toggle('active', i === cur));
+  [...progress.children].forEach((d,i) => d.classList.toggle('on', i === cur));
+  backBtn.style.display = cur > 0 ? 'block' : 'none';
+  if (cur === 2) startShow(); else stopShow();
+  if (cur !== 3) vid.pause();
+}
+document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => go(cur + 1)));
+backBtn.addEventListener('click', () => go(cur - 1));
+
+// ---- slideshow ----
+const frame = document.getElementById('frame');
+const ph = document.getElementById('ph');
+const caption = document.getElementById('caption');
+const dots = document.getElementById('dots');
+let imgs = [], idx = 0, timer = null, paused = false;
+PHOTOS.forEach((p, i) => {
+  const img = new Image();
+  img.src = p.src; img.alt = p.caption;
+  img.onerror = () => { img.dataset.broken = '1'; if (i === idx) show(idx); };
+  frame.appendChild(img); imgs.push(img);
+  dots.appendChild(document.createElement('i'));
+});
+function show(i){
+  idx = (i + imgs.length) % imgs.length;
+  imgs.forEach((im, k) => im.classList.toggle('on', k === idx && !im.dataset.broken));
+  ph.style.display = imgs[idx].dataset.broken ? 'flex' : 'none';
+  caption.textContent = PHOTOS[idx].caption;
+  [...dots.children].forEach((d, k) => d.classList.toggle('on', k === idx));
+}
+function startShow(){ show(idx); stopShow(); if (!paused) timer = setInterval(() => show(idx + 1), 3500); }
+function stopShow(){ clearInterval(timer); timer = null; }
+document.getElementById('prev').onclick = () => show(idx - 1);
+document.getElementById('nextPhoto').onclick = () => show(idx + 1);
+document.getElementById('pause').onclick = e => {
+  paused = !paused;
+  e.target.textContent = paused ? 'Play' : 'Pause';
+  paused ? stopShow() : startShow();
+};
+
+// ---- video ----
+const vid = document.getElementById('vid');
+const vph = document.getElementById('vph');
+if (VIDEO_SRC) {
+  vid.src = VIDEO_SRC;
+  vid.addEventListener('error', () => { vid.style.display = 'none'; vph.style.display = 'flex'; });
+} else {
+  vid.style.display = 'none'; vph.style.display = 'flex';
+}
+
+// ---- chess board ----
+const row1 = ['♜','♞','♝','♛','♚','♝','♞','♜'];
+const board = document.getElementById('board');
+for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+  const d = document.createElement('div');
+  if (r === 0) d.textContent = row1[c];
+  if (r === 1) d.textContent = '♟\uFE0E';
+  if (r === 6) d.textContent = '♙';
+  if (r === 7) d.textContent = ['♖','♘','♗','♕','♔','♗','♘','♖'][c];
+  board.appendChild(d);
+}
+
+// ---- jokes ----
+let j = -1;
+document.getElementById('jokeBtn').onclick = () => {
+  j = (j + 1) % JOKES.length;
+  document.getElementById('joke').textContent = JOKES[j];
+};
+
+// ---- birthday cake (with trick candles) ----
+const cake = document.getElementById('cake');
+const cakeBtn = document.getElementById('cakeBtn');
+const cakeMsg = document.getElementById('cakeMsg');
+let cakeState = 0;
+cakeBtn.onclick = () => {
+  if (cakeState === 0) {
+    cake.classList.add('lit');
+    cakeMsg.textContent = 'Close your eyes, make a wish, then blow them out';
+    cakeBtn.textContent = 'Blow out the candles';
+    cakeState = 1;
+  } else if (cakeState === 1) {
+    cake.classList.remove('lit');
+    cakeMsg.textContent = 'They are out... or are they?';
+    cakeBtn.disabled = true;
+    setTimeout(() => {
+      cake.classList.add('lit');
+      cakeMsg.textContent = 'Trick candles! They relit. Try again';
+      cakeBtn.disabled = false;
+      cakeState = 2;
+    }, 1500);
+  } else if (cakeState === 2) {
+    cake.classList.remove('lit');
+    cakeMsg.textContent = 'Wish made. Happy birthday, Sara!';
+    cakeBtn.style.display = 'none';
+    document.getElementById('cakeNext').style.display = '';
+    cakeState = 3;
+    burst();
+  }
+};
+
+// ---- confetti ----
+const cv = document.getElementById('confetti'), ctx = cv.getContext('2d');
+let bits = [], raf;
+function resize(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener('resize', resize); resize();
+function burst(){
+  const colors = ['#ffd54a','#d4a017','#ff5fa2','#ffd1e3','#fff3b0'];
+  for (let i = 0; i < 160; i++) bits.push({
+    x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5,
+    s: 6 + Math.random() * 8, v: 2 + Math.random() * 4, a: Math.random() * 6,
+    r: (Math.random() - .5) * .2, c: colors[Math.floor(Math.random() * colors.length)]
+  });
+  cancelAnimationFrame(raf); tick();
+}
+function tick(){
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  bits.forEach(b => {
+    b.y += b.v; b.a += b.r; b.x += Math.sin(b.a) * 1.5;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+    ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 2, b.s, b.s * .6); ctx.restore();
+  });
+  bits = bits.filter(b => b.y < cv.height + 20);
+  if (bits.length) raf = requestAnimationFrame(tick);
+}
+let celebrating = false;
+document.getElementById('celebrate').onclick = () => {
+  if (celebrating) return;
+  celebrating = true;
+  burst();
+  [800, 1600, 2400, 3200].forEach(t => setTimeout(burst, t));
+  // after the shower, go back to the first page
+  setTimeout(() => { go(0); celebrating = false; }, 6500);
+};
+
+// start on the first screen (must come after everything above is defined)
+go(0);
+</script>
+</body>
+</html>
